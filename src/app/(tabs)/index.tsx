@@ -33,7 +33,7 @@ export default function Home() {
   return (
     <ScrollView
       style={{ backgroundColor: c.ground }}
-      contentContainerStyle={[styles.page, { paddingTop: insets.top + Space.lg, paddingBottom: insets.bottom + 96 }]}>
+      contentContainerStyle={[styles.page, { paddingTop: insets.top + Space.lg, paddingBottom: Space.xl }]}>
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 2 }}>
           <T type="small" color={c.muted}>{dayLabel(today, today)}</T>
@@ -93,7 +93,7 @@ export default function Home() {
         </Card>
       </View>
 
-      <SectionHeader title="باقي النهارده" action="كل المواعيد" />
+      <SectionHeader title="باقي النهارده" action="كل المواعيد" onAction={() => router.navigate('/appointments')} />
       <Card padded={false}>
         {remaining.length ? (
           remaining.map((a, i) => (
@@ -106,7 +106,7 @@ export default function Home() {
         )}
       </Card>
 
-      <SectionHeader title="عليهم فلوس" action="الكل" />
+      <SectionHeader title="عليهم فلوس" action="الكل" onAction={() => router.navigate('/money')} />
       <Card padded={false}>
         {owing.slice(0, 3).map((x, i, arr) => (
           <Row key={x.p.id} last={i === arr.length - 1} onPress={() => router.push(`/patient/${x.p.id}`)}>
