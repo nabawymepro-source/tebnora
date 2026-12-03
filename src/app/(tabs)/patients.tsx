@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Sheet } from '@/components/sheet';
 import { useToast } from '@/components/toast';
+import { TopBar } from '@/components/top-bar';
 import { Avatar, Button, Card, Fab, Field, Icon, Option, Row, T } from '@/components/ui';
 import { useClinic } from '@/data/store';
 import { balance, initials, money } from '@/lib/format';
@@ -13,7 +13,6 @@ import { useColors } from '@/theme/use-colors';
 
 export default function Patients() {
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { patients } = useClinic();
   const [q, setQ] = useState('');
@@ -26,13 +25,10 @@ export default function Patients() {
 
   return (
     <View style={{ flex: 1 }}>
+      <TopBar title="المرضى" subtitle={`${patients.length} مريض`} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.page, { paddingTop: insets.top + Space.lg, paddingBottom: 96 }]}>
-        <View style={{ gap: 2 }}>
-          <T type="hero">المرضى</T>
-          <T type="small" color={c.muted}>{patients.length} مريض</T>
-        </View>
+        contentContainerStyle={[styles.page, { paddingTop: Space.lg, paddingBottom: 96 }]}>
 
         <View style={[styles.search, { backgroundColor: c.card, borderColor: c.line }]}>
           <Icon name="search" size={18} color={c.muted} />
@@ -138,7 +134,7 @@ function NewPatientSheet({ open, initialName, onClose }: { open: boolean; initia
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: Space.lg, gap: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
-  search: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Space.md },
+  search: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: Space.md },
   empty: { padding: Space.xl, alignItems: 'center', gap: Space.md },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 });

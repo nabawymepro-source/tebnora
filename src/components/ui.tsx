@@ -79,7 +79,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
   const c = useColors();
   return (
     <View style={styles.section}>
-      <T type="heading">{title}</T>
+      <T type="heading" color={c.accent}>{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={8}>
           <T type="smallStrong" color={c.accent}>{action}</T>
@@ -90,10 +90,11 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 }
 
 export function Button({
-  label, onPress, kind = 'primary', icon, style,
-}: { label: string; onPress: () => void; kind?: 'primary' | 'ghost'; icon?: IconName; style?: StyleProp<ViewStyle> }) {
+  label, onPress, kind = 'primary', icon, style, small,
+}: { label: string; onPress: () => void; kind?: 'primary' | 'ghost' | 'outline'; icon?: IconName; style?: StyleProp<ViewStyle>; small?: boolean }) {
   const c = useColors();
   const primary = kind === 'primary';
+  const fg = primary ? c.onAccent : kind === 'outline' ? c.accent : c.ink;
   return (
     <Pressable
       onPress={onPress}
@@ -101,11 +102,12 @@ export function Button({
         styles.button,
         primary
           ? { backgroundColor: pressed ? c.accentPressed : c.accent }
-          : { backgroundColor: pressed ? c.surface : c.card, borderWidth: 1, borderColor: c.line },
+          : { backgroundColor: pressed ? c.surface : c.card, borderWidth: 1.5, borderColor: kind === 'outline' ? c.accent : c.line },
+        small && { paddingVertical: 7, paddingHorizontal: 14 },
         style,
       ]}>
-      {icon ? <Icon name={icon} size={18} color={primary ? c.onAccent : c.ink} /> : null}
-      <T type="bodyStrong" color={primary ? c.onAccent : c.ink}>{label}</T>
+      {icon ? <Icon name={icon} size={small ? 15 : 18} color={fg} /> : null}
+      <T type={small ? 'smallStrong' : 'bodyStrong'} color={fg}>{label}</T>
     </Pressable>
   );
 }
@@ -125,9 +127,9 @@ const styles = StyleSheet.create({
   section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: Space.sm },
   button: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm,
-    borderRadius: Radius.md, paddingVertical: 13, paddingHorizontal: Space.lg,
+    borderRadius: Radius.pill, paddingVertical: 13, paddingHorizontal: Space.lg,
   },
-  chip: { borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: 14, paddingVertical: 6 },
+  chip: { borderWidth: 1.5, borderRadius: Radius.pill, paddingHorizontal: 14, paddingVertical: 6 },
   option: {
     flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderWidth: 1, borderRadius: Radius.md,
     paddingHorizontal: Space.md, paddingVertical: 11, minWidth: 0,
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Space.md, paddingVertical: 10 },
   fab: {
     position: 'absolute', bottom: Space.lg, end: Space.lg, flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 18, paddingVertical: 13, borderRadius: Radius.lg,
+    paddingHorizontal: 20, paddingVertical: 13, borderRadius: Radius.pill,
     shadowOffset: { width: 0, height: 8 }, shadowOpacity: 1, shadowRadius: 20, elevation: 6,
   },
 });
@@ -150,9 +152,9 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       aria-pressed={!!selected}
       style={[
         styles.chip,
-        selected ? { backgroundColor: c.ink, borderColor: c.ink } : { backgroundColor: c.card, borderColor: c.line },
+        selected ? { backgroundColor: c.accent, borderColor: c.accent } : { backgroundColor: c.card, borderColor: c.accent },
       ]}>
-      <T type="smallStrong" color={selected ? c.ground : c.ink}>{label}</T>
+      <T type="smallStrong" color={selected ? c.onAccent : c.accent}>{label}</T>
     </Pressable>
   );
 }

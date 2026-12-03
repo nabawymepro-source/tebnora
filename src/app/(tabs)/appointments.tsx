@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppointmentRow } from '@/components/appointment-row';
 import { AppointmentSheet, NewAppointmentSheet } from '@/components/appointment-sheets';
+import { TopBar } from '@/components/top-bar';
 import { Card, Chip, Fab, Icon, Pill, T } from '@/components/ui';
 import { STATUS_LABEL, statusColors } from '@/data/labels';
 import { DOCTORS, useClinic } from '@/data/store';
@@ -16,7 +16,6 @@ const STATUSES: ApptStatus[] = ['booked', 'arrived', 'done', 'no_show'];
 
 export default function Appointments() {
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const { today, appts } = useClinic();
   const [date, setDate] = useState(today);
   const [doc, setDoc] = useState<string | 'all'>('all');
@@ -29,12 +28,8 @@ export default function Appointments() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={[styles.page, { paddingTop: insets.top + Space.lg, paddingBottom: 96 }]}>
-        <View style={{ gap: 2 }}>
-          <T type="hero">المواعيد</T>
-          <T type="small" color={c.muted}>{ofDay.length ? `${ofDay.length} ميعاد في اليوم ده` : 'مفيش مواعيد'}</T>
-        </View>
+      <TopBar title="المواعيد" subtitle={ofDay.length ? `${ofDay.length} ميعاد في اليوم ده` : 'مفيش مواعيد'} />
+      <ScrollView contentContainerStyle={[styles.page, { paddingTop: Space.lg, paddingBottom: 96 }]}>
 
         <View style={[styles.daybar, { backgroundColor: c.card, borderColor: c.line }]}>
           <Pressable

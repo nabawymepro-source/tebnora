@@ -3,7 +3,10 @@ import { Platform } from 'react-native';
 // Tebnora palette: a calm clinical teal on a slightly green-tinted ground.
 // Semantic colors (ok / warn / bad / info) are separate from the brand accent.
 const light = {
-  ground: '#EEF3F1',
+  ground: '#EAF4F1',
+  brand: '#0B5247',
+  onBrand: '#FFFFFF',
+  brandMuted: 'rgba(255, 255, 255, 0.72)',
   surface: '#F7FAF9',
   card: '#FFFFFF',
   ink: '#10201B',
@@ -35,6 +38,9 @@ const light = {
 
 const dark: typeof light = {
   ground: '#0A1210',
+  brand: '#0F2B26',
+  onBrand: '#E6EFEC',
+  brandMuted: 'rgba(230, 239, 236, 0.65)',
   surface: '#0F1916',
   card: '#16221E',
   ink: '#E6EFEC',

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TopBar } from '@/components/top-bar';
 import { ChartTab, InfoTab, MoneyTab, PlanTab } from '@/components/patient-tabs';
 import { Avatar, Button, Icon, T } from '@/components/ui';
 import { useClinic } from '@/data/store';
@@ -39,25 +40,20 @@ export default function PatientFile() {
   const owes = balance(p).owes > 0;
 
   return (
+    <View style={{ flex: 1 }}>
+      <TopBar
+        title={p.name}
+        subtitle={`${p.age ? `${p.age} سنة · ` : ''}ملف رقم ${p.fileNo}`}
+        start={
+          <Pressable accessibilityLabel="رجوع" onPress={back} hitSlop={8} style={styles.back}>
+            <Icon name="chevron-forward" size={24} color={c.onBrand} />
+          </Pressable>
+        }
+        end={<Avatar text={initials(p.name)} size={40} />}
+      />
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.page, { paddingTop: insets.top + Space.md, paddingBottom: insets.bottom + Space.xxl }]}>
-      <View style={styles.top}>
-        <Pressable
-          accessibilityLabel="رجوع"
-          onPress={back}
-          style={({ pressed }) => [styles.back, { backgroundColor: pressed ? c.surface : c.card, borderColor: c.line }]}>
-          <Icon name="chevron-forward" size={20} />
-        </Pressable>
-        <Avatar text={initials(p.name)} size={48} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T type="title" numberOfLines={1}>{p.name}</T>
-          <T type="small" color={c.muted} style={{ fontVariant: ['tabular-nums'] }}>
-            {p.age ? `${p.age} سنة · ` : ''}ملف رقم {p.fileNo}
-          </T>
-        </View>
-      </View>
-
+      contentContainerStyle={[styles.page, { paddingTop: Space.lg, paddingBottom: insets.bottom + Space.xxl }]}>
       {p.allergies ? (
         <View style={[styles.alert, { backgroundColor: c.badSoft }]}>
           <Icon name="warning" size={16} color={c.bad} />
@@ -94,16 +90,16 @@ export default function PatientFile() {
       {tab === 'money' ? <MoneyTab p={p} /> : null}
       {tab === 'info' ? <InfoTab p={p} /> : null}
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: Space.lg, gap: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
-  back: { width: 40, height: 40, borderRadius: Radius.md, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center' },
   alert: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderRadius: Radius.md, paddingHorizontal: Space.md, paddingVertical: 9 },
-  tabs: { flexDirection: 'row', borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.md, padding: 3, gap: 3 },
-  tab: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: Radius.sm },
+  tabs: { flexDirection: 'row', borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.pill, padding: 3, gap: 3 },
+  tab: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: Radius.pill },
   oweDot: { width: 6, height: 6, borderRadius: 3 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Space.md },
 });

@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { STATUS_LABEL, statusColors } from '@/data/labels';
 import { DOCTORS, useClinic } from '@/data/store';
 import type { Appointment, ApptStatus } from '@/data/types';
 import { dayLabel, initials } from '@/lib/format';
-import { Space } from '@/theme/tokens';
+import { Radius, Space } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
 
 import { Sheet } from './sheet';
 import { useToast } from './toast';
-import { Avatar, Button, Field, Label, Option, Pill, T } from './ui';
+import { Avatar, Button, Field, Icon, Label, Option, Pill, T } from './ui';
 
 const STATUSES: ApptStatus[] = ['booked', 'arrived', 'done', 'no_show'];
 
@@ -93,18 +93,20 @@ export function NewAppointmentSheet({ open, date, onClose }: { open: boolean; da
   const matches = patients
     .filter((p) => !q || p.name.replace(/\s/g, '').includes(q) || p.phone.replace(/\s/g, '').includes(q))
     .slice(0, 4);
-  const taken = new Set(appts.filter((a) => a.date === date && a.doctorId === doctorId && a.status !== 'no_show').map((a) => a.time));
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const taken = (did: string) =>
+    new Set(appts.filter((a) => a.date === date && a.doctorId === did && a.status !== 'no_show').map((a) => a.time));
   const chosen = patients.find((p) => p.id === pid);
 
   const reset = () => {
-    setQuery(''); setPid(null); setTime(null); setReason(''); setDoctorId(DOCTORS[0].id);
+    setQuery(''); setPid(null); setTime(null); setReason(''); setDoctorId(DOCTORS[0].id); setExpanded({});
   };
   const close = () => { reset(); onClose(); };
   const save = () => {
     if (!pid) return toast('اختار المريض الأول');
     if (!time) return toast('اختار الساعة');
     dispatch({ type: 'addAppt', appt: { patientId: pid, doctorId, date, time, reason: reason.trim() || 'كشف' } });
-    toast(`اتحجز ${chosen?.name ?? ''} الساعة ${time}`);
+    toast(`اتحجز ${chosen?.name ?? ''} الساعة ${time} مع ${DOCTORS.find((d) => d.id === doctorId)?.name ?? ''}`);
     close();
   };
 
@@ -130,24 +132,45 @@ export function NewAppointmentSheet({ open, date, onClose }: { open: boolean; da
         </View>
       )}
 
-      <Label>الدكتور</Label>
-      <View style={styles.grid}>
-        {DOCTORS.map((d) => (
-          <Option key={d.id} selected={doctorId === d.id} style={styles.half} onPress={() => { setDoctorId(d.id); setTime(null); }}>
-            <T type="bodyStrong">{d.name}</T>
-            <T type="small" color={c.muted}>كرسي {d.chair}</T>
-          </Option>
-        ))}
-      </View>
-
-      <Label>الساعة</Label>
-      <View style={styles.grid}>
-        {SLOTS.map((s) => (
-          <Option key={s} selected={time === s} disabled={taken.has(s)} style={styles.slot} onPress={() => setTime(s)}>
-            <T type="smallStrong" style={{ flex: 1, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{s}</T>
-          </Option>
-        ))}
-      </View>
+      <Label>اختار الدكتور والساعة</Label>
+      {DOCTORS.map((d) => {
+        const busy = taken(d.id);
+        const free = SLOTS.filter((t) => !busy.has(t));
+        const shown = expanded[d.id] ? free : free.slice(0, 8);
+        return (
+          <View key={d.id} style={[styles.docCard, { borderColor: c.line, backgroundColor: c.surface }]}>
+            <View style={styles.docHead}>
+              <Avatar text={d.name.replace('د. ', '').slice(0, 1)} size={36} />
+              <View style={{ flex: 1 }}>
+                <T type="bodyStrong">{d.name}</T>
+                <T type="small" color={c.muted}>كرسي {d.chair} · {free.length} ميعاد فاضي</T>
+              </View>
+            </View>
+            <View style={styles.slots}>
+              {shown.map((s) => {
+                const on = doctorId === d.id && time === s;
+                return (
+                  <Pressable
+                    key={s}
+                    onPress={() => { setDoctorId(d.id); setTime(s); }}
+                    style={({ pressed }) => [
+                      styles.slot,
+                      { backgroundColor: on ? c.brand : pressed ? c.accentPressed : c.accent },
+                    ]}>
+                    {on ? <Icon name="checkmark" size={13} color={c.onAccent} /> : null}
+                    <T type="smallStrong" color={c.onAccent} style={{ fontVariant: ['tabular-nums'] }}>{s}</T>
+                  </Pressable>
+                );
+              })}
+              {free.length > 8 ? (
+                <Pressable onPress={() => setExpanded({ ...expanded, [d.id]: !expanded[d.id] })} style={[styles.slot, styles.more, { borderColor: c.accent }]}>
+                  <T type="smallStrong" color={c.accent}>{expanded[d.id] ? 'أقل' : `كمان ${free.length - 8}`}</T>
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+        );
+      })}
 
       <Field label="السبب" value={reason} onChangeText={setReason} placeholder="مثلاً: حشو 36" />
       <Button label="احجز" icon="checkmark" onPress={save} />
@@ -158,6 +181,10 @@ export function NewAppointmentSheet({ open, date, onClose }: { open: boolean; da
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   half: { flexBasis: '47%', flexGrow: 1 },
-  slot: { flexBasis: '22%', flexGrow: 1, paddingHorizontal: 4, paddingVertical: 9 },
+  docCard: { borderWidth: 1, borderRadius: Radius.lg, padding: Space.md, gap: Space.md },
+  docHead: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  slots: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
+  slot: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.pill, minWidth: 72, justifyContent: 'center' },
+  more: { borderWidth: 1.5, backgroundColor: 'transparent' },
   row: { flexDirection: 'row', gap: Space.sm, marginTop: Space.xs },
 });

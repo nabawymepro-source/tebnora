@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TopBar } from '@/components/top-bar';
 import { Avatar, Card, Icon, Row, SectionHeader, T } from '@/components/ui';
 import { METHOD_LABEL } from '@/data/labels';
 import { useClinic } from '@/data/store';
@@ -14,7 +14,6 @@ const METHODS: PayMethod[] = ['cash', 'vodafone_cash', 'instapay', 'card'];
 
 export default function Money() {
   const c = useColors();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { today, patients } = useClinic();
   const month = today.slice(0, 7);
@@ -33,11 +32,9 @@ export default function Money() {
   const monthName = new Date(`${month}-01T12:00:00`).toLocaleDateString('ar-EG-u-nu-latn', { month: 'long' });
 
   return (
-    <ScrollView contentContainerStyle={[styles.page, { paddingTop: insets.top + Space.lg, paddingBottom: Space.xl }]}>
-      <View style={{ gap: 2 }}>
-        <T type="hero">الفلوس</T>
-        <T type="small" color={c.muted}>ملخص العيادة · شهر {monthName}</T>
-      </View>
+    <View style={{ flex: 1 }}>
+    <TopBar title="الفلوس" subtitle={`ملخص العيادة · شهر ${monthName}`} />
+    <ScrollView contentContainerStyle={[styles.page, { paddingTop: Space.lg, paddingBottom: Space.xl }]}>
 
       <View style={[styles.hero, { backgroundColor: c.accent }]}>
         <T type="small" color={c.onAccent} style={{ opacity: 0.85 }}>اتحصل الشهر ده</T>
@@ -114,6 +111,7 @@ export default function Money() {
         ))}
       </Card>
     </ScrollView>
+    </View>
   );
 }
 

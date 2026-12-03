@@ -5,7 +5,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/toast';
@@ -16,7 +16,6 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const c = useColors();
-  const scheme = useColorScheme();
   const [loaded, error] = useFonts({
     IBMPlexSansArabic_400Regular,
     IBMPlexSansArabic_500Medium,
@@ -35,7 +34,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ClinicProvider>
-        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <StatusBar style="light" />
         {/* direction: 'rtl' makes the web build lay out right to left like the native app (forcesRTL). */}
         <View style={{ flex: 1, direction: 'rtl', backgroundColor: c.ground }}>
           <ToastProvider>
