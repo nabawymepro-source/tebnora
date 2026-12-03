@@ -1,0 +1,130 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps, ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+
+import { Radius, Space, Type } from '@/theme/tokens';
+import { useColors } from '@/theme/use-colors';
+
+type TType = keyof typeof Type;
+
+export function T({
+  type = 'body', color, style, children, numberOfLines,
+}: { type?: TType; color?: string; style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number }) {
+  const c = useColors();
+  return (
+    <Text numberOfLines={numberOfLines} style={[Type[type], { color: color ?? c.ink, writingDirection: 'rtl' }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+export type IconName = ComponentProps<typeof Ionicons>['name'];
+export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color?: string }) {
+  const c = useColors();
+  return <Ionicons name={name} size={size} color={color ?? c.ink} />;
+}
+
+export function Card({ children, style, padded = true }: { children: ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean }) {
+  const c = useColors();
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: c.card, borderColor: c.line, shadowColor: c.shadow },
+        padded && { padding: Space.lg },
+        style,
+      ]}>
+      {children}
+    </View>
+  );
+}
+
+export function Pill({ label, fg, bg }: { label: string; fg: string; bg: string }) {
+  return (
+    <View style={[styles.pill, { backgroundColor: bg }]}>
+      <T type="tiny" color={fg}>{label}</T>
+    </View>
+  );
+}
+
+export function Avatar({ text, size = 40 }: { text: string; size?: number }) {
+  const c = useColors();
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <T type="smallStrong" color={c.accent}>{text}</T>
+    </View>
+  );
+}
+
+export function Row({
+  children, onPress, last, style,
+}: { children: ReactNode; onPress?: () => void; last?: boolean; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [
+        styles.row,
+        !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
+        pressed && { backgroundColor: c.surface },
+        style,
+      ]}>
+      {children}
+    </Pressable>
+  );
+}
+
+export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const c = useColors();
+  return (
+    <View style={styles.section}>
+      <T type="heading">{title}</T>
+      {action ? (
+        <Pressable onPress={onAction} hitSlop={8}>
+          <T type="smallStrong" color={c.accent}>{action}</T>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Button({
+  label, onPress, kind = 'primary', icon, style,
+}: { label: string; onPress: () => void; kind?: 'primary' | 'ghost'; icon?: IconName; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  const primary = kind === 'primary';
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        primary
+          ? { backgroundColor: pressed ? c.accentPressed : c.accent }
+          : { backgroundColor: pressed ? c.surface : c.card, borderWidth: 1, borderColor: c.line },
+        style,
+      ]}>
+      {icon ? <Icon name={icon} size={18} color={primary ? c.onAccent : c.ink} /> : null}
+      <T type="bodyStrong" color={primary ? c.onAccent : c.ink}>{label}</T>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 14,
+    elevation: 2,
+    overflow: 'hidden',
+  },
+  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: Radius.pill },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingVertical: 13 },
+  section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: Space.sm },
+  button: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm,
+    borderRadius: Radius.md, paddingVertical: 13, paddingHorizontal: Space.lg,
+  },
+});
