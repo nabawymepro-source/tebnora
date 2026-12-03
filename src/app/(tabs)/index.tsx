@@ -18,7 +18,6 @@ export default function Home() {
   const todays = appts.filter((a) => a.date === today).sort((a, b) => a.time.localeCompare(b.time));
   const remaining = todays.filter((a) => a.status === 'booked' || a.status === 'arrived');
   const current = todays.find((a) => a.status === 'arrived') ?? remaining[0];
-  const doneCount = todays.filter((a) => a.status === 'done').length;
   const collected = patients.reduce(
     (sum, p) => sum + p.payments.filter((y) => y.at.startsWith(today)).reduce((a, y) => a + y.amount, 0),
     0,
