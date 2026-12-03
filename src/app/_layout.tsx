@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ToastProvider } from '@/components/toast';
 import { ClinicProvider } from '@/data/store';
 import { useColors } from '@/theme/use-colors';
 
@@ -37,7 +38,9 @@ export default function RootLayout() {
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         {/* direction: 'rtl' makes the web build lay out right to left like the native app (forcesRTL). */}
         <View style={{ flex: 1, direction: 'rtl', backgroundColor: c.ground }}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.ground } }} />
+          <ToastProvider>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.ground } }} />
+          </ToastProvider>
         </View>
       </ClinicProvider>
     </SafeAreaProvider>

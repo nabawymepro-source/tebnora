@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { Radius, Space, Type } from '@/theme/tokens';
 import { useColors } from '@/theme/use-colors';
@@ -127,4 +127,94 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm,
     borderRadius: Radius.md, paddingVertical: 13, paddingHorizontal: Space.lg,
   },
+  chip: { borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: 14, paddingVertical: 6 },
+  option: {
+    flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderWidth: 1, borderRadius: Radius.md,
+    paddingHorizontal: Space.md, paddingVertical: 11, minWidth: 0,
+  },
+  input: { borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Space.md, paddingVertical: 10 },
+  fab: {
+    position: 'absolute', bottom: Space.lg, end: Space.lg, flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 18, paddingVertical: 13, borderRadius: Radius.lg,
+    shadowOffset: { width: 0, height: 8 }, shadowOpacity: 1, shadowRadius: 20, elevation: 6,
+  },
 });
+
+/** Selectable rounded chip (filters). */
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      role="button"
+      aria-pressed={!!selected}
+      style={[
+        styles.chip,
+        selected ? { backgroundColor: c.ink, borderColor: c.ink } : { backgroundColor: c.card, borderColor: c.line },
+      ]}>
+      <T type="smallStrong" color={selected ? c.ground : c.ink}>{label}</T>
+    </Pressable>
+  );
+}
+
+/** Grid option tile used inside sheets (status, method, procedure). */
+export function Option({
+  children, selected, onPress, disabled, style,
+}: { children: ReactNode; selected?: boolean; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      role="button"
+      aria-pressed={!!selected}
+      style={({ pressed }) => [
+        styles.option,
+        { backgroundColor: c.surface, borderColor: c.line },
+        selected && { backgroundColor: c.accentSoft, borderColor: c.accent },
+        pressed && !selected && { backgroundColor: c.line },
+        disabled && { opacity: 0.4 },
+        style,
+      ]}>
+      {children}
+    </Pressable>
+  );
+}
+
+export function Field({
+  label, ...input
+}: { label: string } & ComponentProps<typeof TextInput>) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 4, flex: 1 }}>
+      <T type="small" color={c.muted}>{label}</T>
+      <TextInput
+        placeholderTextColor={c.faint}
+        {...input}
+        style={[
+          Type.body,
+          styles.input,
+          { color: c.ink, backgroundColor: c.surface, borderColor: c.line, textAlign: 'right' },
+          input.style,
+        ]}
+      />
+    </View>
+  );
+}
+
+export function Label({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <T type="smallStrong" color={c.muted} style={{ marginBottom: -4 }}>{children}</T>;
+}
+
+export function Fab({ label, icon = 'add', onPress }: { label: string; icon?: IconName; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.fab, { backgroundColor: pressed ? c.accentPressed : c.accent, shadowColor: c.shadow }]}>
+      <Icon name={icon} size={20} color={c.onAccent} />
+      <T type="bodyStrong" color={c.onAccent}>{label}</T>
+    </Pressable>
+  );
+}
