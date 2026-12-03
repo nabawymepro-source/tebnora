@@ -1,5 +1,5 @@
 {
-  "name": "clinic-app",
+  "name": "tebnora",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -28,6 +28,7 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },
@@ -37,7 +38,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test:rls": "node --test supabase/tests/rls.test.mjs"
   },
   "private": true
 }
